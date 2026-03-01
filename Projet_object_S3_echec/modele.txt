@@ -1,0 +1,169 @@
+@startuml
+
+skin rose
+
+
+title Classes - Class Diagram
+
+class Position
+{
+  +Int row
+  +Int column
+  +Int getRow()
+  +Int getColumn()
+}
+
+
+class Move 
+{
+  +Position position
+  +Int turn
+  +Piece piece
+  +Position getPosition()
+  +Int getTurn()
+  +Piece getPiece()
+}
+
+class Game {
+  +String name [1]
+  +Chessboard chessboard [1]
+  +Int currentTurn [1]
+  +Int lastTurn [1]
+  +Score score [2]
+  +Move*  movePlayed [*]
+  +Void initializeGame()
+  +Void goToTurn(turn : int)
+  +Void goToLastTurn()
+  +Void playTurn()
+  +Move getMovePlayed(turn : int)
+  +Score getScore(color : Color)
+  
+}
+
+class ChessBoard 
+{
++Piece* remainingPieces [0,...,32]
++ChessBoard initializeBoard()
++Void placePiece(piece : Piece,position : Position)
++Piece selectPiece(position:Position)
++Void movePiece(position : Position,newPosition : Position)
++Bool isInCheck(Color: color)
++Bool isInCheckMate(Color : color)
++Bool isPositionOccupied(position:Position)
++Void takePiece(Piece,Score)
+}
+
+class Score
+{
+  +Int score
+  +Piece capturedPieces
+  +Void addCapturedPiece(piece : Piece)
+  +Void removeCapturedPiece(piece :Piece)
+  +Int getScore()
+}
+
+abstract Piece
+{
+ +String name [1]
+ +Color color [1]
+ +Int value [1]
+ +Position startingPosition [1]
+ +Position position [1]
+ +Position* validPositions [*]
+ +Int getValue()
+ +Position getStartingPosition()
+ +Position getValidPositions()
+ +Position getPosition()
+ +Void setPosition(position:Position)
+ #Void setValidPositions(positions:Position*)
+ 
+}
+
+class Pawn
+{
++Int number [1]
++Void calculateValidPositions()
++Int getNumber()
+
+
+}
+
+class King
+{
++Void calculateValidPositions()
+}
+
+
+class Queen
+{
++Void calculateValidPositions()
+}
+
+class Knight
+{
++Side side [1]
++Void calculateValidPosition()
++Side getSide()
+}
+
+class Rook
+{
++Side side
++Void calculateValidPositions()
++Side getSide()
+}
+
+class Bishop
+{
++Side side
++Void calculateValidPositions()
++Side getSide()
+}
+
+enum Color
+{
+BLACK
+WHITE
+}
+
+
+enum Side
+{
+QUEEN
+KING
+}
+
+interface Moveable
+{
++Void calculateValidPositions()
+}
+
+Piece <|-- Pawn
+Piece <|-- King
+Piece <|-- Queen
+Piece <|-- Rook
+Piece <|-- Knight
+Piece <|-- Bishop
+Game *-- "1" ChessBoard : chessboard
+Game *-- "2" Score : score
+
+ChessBoard *-- "*" Piece : remainingPieces
+
+Moveable <|.. Pawn
+Moveable <|..  King
+Moveable <|..  Queen
+Moveable <|..  Rook
+Moveable <|..  Knight
+Moveable <|..  Bishop
+
+Side   "1"  --o   Knight : side 
+Side  "1"  --o   Bishop : side 
+Side  "1"  --o Rook : side 
+Color  "1"  --o Piece : color
+Piece "*" --o  Score : capturedPieces
+
+Position "1" --o Move : position 
+Piece "1" --o Move : piece
+Position "1" --* Piece : position
+Move "*" --* Game:movePlayed
+@enduml
